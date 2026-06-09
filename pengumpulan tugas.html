@@ -1,0 +1,1684 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tugas Informatika</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap"
+    rel="stylesheet" />
+  <style>
+    /* ======================
+       BASE & VARIABLES
+    ====================== */
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --white: #FFFFFF;
+      --black: #0A0A0A;
+      --accent: #4F46E5;
+      --accent-dark: #3730A3;
+      --accent-light: rgba(238, 242, 255, 0.5);
+      --text-muted: #4B5563;
+
+      --glass-bg: rgba(255, 255, 255, 0.65);
+      --glass-border: rgba(255, 255, 255, 0.8);
+      --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.05);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+      background: #f8fafc;
+      color: var(--black);
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--accent);
+      border-radius: 3px;
+    }
+
+    /* ======================
+       GEMINI iOS BACKGROUND 
+    ====================== */
+    .bg-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: -1;
+      overflow: hidden;
+      background: #f8fafc;
+    }
+
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.45;
+      filter: blur(90px);
+    }
+
+    .blob-1 {
+      background: #818cf8;
+      width: 80vmin;
+      height: 80vmin;
+      top: -10%;
+      left: -10%;
+      animation: float-1 14s infinite alternate cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .blob-2 {
+      background: #c084fc;
+      width: 70vmin;
+      height: 70vmin;
+      bottom: -10%;
+      right: -10%;
+      animation: float-2 16s infinite alternate cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .blob-3 {
+      background: #fbcfe8;
+      width: 75vmin;
+      height: 75vmin;
+      top: 20%;
+      left: 30%;
+      animation: float-3 12s infinite alternate cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .blob-interactive {
+      background: #93c5fd;
+      width: 60vmin;
+      height: 60vmin;
+      top: 0;
+      left: 0;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      opacity: 0.5;
+    }
+
+    @keyframes float-1 {
+      0% {
+        transform: translate(0, 0) scale(1);
+      }
+
+      100% {
+        transform: translate(10vw, 15vh) scale(1.1);
+      }
+    }
+
+    @keyframes float-2 {
+      0% {
+        transform: translate(0, 0) scale(1);
+      }
+
+      100% {
+        transform: translate(-15vw, -10vh) scale(1.05);
+      }
+    }
+
+    @keyframes float-3 {
+      0% {
+        transform: translate(0, 0) scale(1);
+      }
+
+      100% {
+        transform: translate(-5vw, 15vh) scale(1.15);
+      }
+    }
+
+    /* ======================
+       TOP NAVIGATION
+    ====================== */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      padding: 22px 52px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: padding .4s, background .4s, box-shadow .4s, backdrop-filter .4s;
+    }
+
+    nav.scrolled {
+      padding: 14px 52px;
+      background: rgba(255, 255, 255, .6);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    .nav-logo {
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 40px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--black);
+      text-decoration: none;
+      position: relative;
+      transition: color .2s;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--accent);
+      transition: width .35s cubic-bezier(.16, 1, .3, 1);
+    }
+
+    .nav-links a:hover {
+      color: var(--accent);
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    /* ======================
+       BOTTOM NAV (MOBILE ONLY)
+    ====================== */
+    .bottom-nav {
+      display: none;
+    }
+
+    /* ======================
+       HERO
+    ====================== */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 100px 24px 60px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(circle at 1px 1px, rgba(0, 0, 0, 0.12) 1px, transparent 0);
+      background-size: 32px 32px;
+      opacity: .8;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--accent);
+      padding: 8px 18px;
+      border: 1px solid var(--glass-border);
+      border-radius: 100px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      margin-bottom: 36px;
+      opacity: 0;
+      transform: translateY(18px);
+      animation: fadeUp .8s ease .3s forwards;
+    }
+
+    .hero-badge .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulseDot 2s ease-in-out infinite;
+    }
+
+    .hero-title {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      line-height: .92;
+      letter-spacing: -2px;
+      margin-bottom: 32px;
+    }
+
+    .hero-title .tline {
+      display: block;
+      overflow: hidden;
+    }
+
+    .hero-title .tword {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(110%);
+    }
+
+    .hero-title .tword.go {
+      animation: wordUp .95s cubic-bezier(.16, 1, .3, 1) forwards;
+    }
+
+    .title-tugas {
+      font-size: clamp(62px, 13vw, 150px);
+      color: var(--black);
+    }
+
+    .title-informatika {
+      font-size: clamp(36px, 7.5vw, 88px);
+      color: var(--accent);
+    }
+
+    .hero-sub {
+      font-size: 16px;
+      color: var(--text-muted);
+      line-height: 1.75;
+      font-weight: 500;
+      max-width: 440px;
+      margin: 0 auto;
+      opacity: 0;
+      animation: fadeUp .8s ease 1.4s forwards;
+    }
+
+    .hero-scroll {
+      position: absolute;
+      bottom: 48px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      z-index: 1;
+      opacity: 0;
+      animation: fadeUp .8s ease 1.8s forwards;
+    }
+
+    .hero-scroll span {
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .scroll-ring {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(0, 0, 0, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: bobDown 2s ease-in-out infinite;
+      backdrop-filter: blur(5px);
+    }
+
+    .scroll-ring svg {
+      stroke: var(--text-muted);
+    }
+
+    /* ======================
+       ABOUT
+    ====================== */
+    #about {
+      padding: 130px 52px;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      position: relative;
+    }
+
+    .about-inner {
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 100px;
+      align-items: center;
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      padding: 60px;
+      border-radius: 40px;
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+    }
+
+    .about-visual {
+      position: relative;
+      display: flex;
+      justify-content: center;
+    }
+
+    .photo-wrap {
+      position: relative;
+      z-index: 1;
+      width: 310px;
+    }
+
+    .photo-wrap img.real-photo {
+      width: 100%;
+      aspect-ratio: 3/4;
+      object-fit: cover;
+      border-radius: 28px;
+      display: block;
+      border: 4px solid white;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    }
+
+    .chip {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(10px);
+      border-radius: 14px;
+      padding: 12px 18px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, .08);
+      font-family: 'Space Mono', monospace;
+      z-index: 2;
+    }
+
+    .chip-kelas {
+      bottom: -12px;
+      right: -18px;
+      background: var(--accent);
+      color: white;
+      border: none;
+    }
+
+    .chip-kelas .cnum {
+      font-size: 22px;
+      font-weight: 700;
+      display: block;
+      line-height: 1;
+    }
+
+    .chip-kelas .clbl {
+      font-size: 9px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      opacity: .9;
+    }
+
+    .chip-subj {
+      top: -12px;
+      left: -18px;
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 700;
+      border: 1px solid var(--glass-border);
+    }
+
+    .about-eyebrow {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 18px;
+      font-weight: 700;
+    }
+
+    .about-heading {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(36px, 5vw, 54px);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -1px;
+      margin-bottom: 22px;
+    }
+
+    .about-heading em {
+      font-style: normal;
+      color: var(--accent);
+    }
+
+    .about-bio {
+      font-size: 16px;
+      color: var(--text-muted);
+      line-height: 1.8;
+      margin-bottom: 32px;
+      font-weight: 400;
+    }
+
+    .about-stats {
+      display: flex;
+      gap: 36px;
+      padding-bottom: 32px;
+      margin-bottom: 32px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    }
+
+    .stat .snum {
+      font-family: 'Outfit', sans-serif;
+      font-size: 34px;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .stat .slbl {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    .about-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag {
+      padding: 7px 16px;
+      border-radius: 100px;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      background: rgba(255, 255, 255, 0.5);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--black);
+      transition: all .25s;
+      cursor: default;
+    }
+
+    .tag:hover {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    /* ======================
+       MATERIALS
+    ====================== */
+    #materials {
+      padding: 120px 52px;
+      position: relative;
+    }
+
+    .mat-inner {
+      max-width: 880px;
+      margin: 0 auto;
+    }
+
+    .sec-eye {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--accent);
+      text-align: center;
+      margin-bottom: 14px;
+      font-weight: 700;
+    }
+
+    .sec-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(32px, 5vw, 52px);
+      font-weight: 800;
+      letter-spacing: -1px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .sec-sub {
+      font-size: 16px;
+      color: var(--text-muted);
+      font-weight: 500;
+      text-align: center;
+      margin-bottom: 64px;
+    }
+
+    .mlist {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .mcard {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 24px;
+      border: 1px solid var(--glass-border);
+      overflow: hidden;
+      box-shadow: var(--glass-shadow);
+      opacity: 0;
+      transform: translateY(28px);
+      transition: all .3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .mcard.visible {
+      animation: cardIn .65s cubic-bezier(.16, 1, .3, 1) forwards;
+    }
+
+    .mcard:hover {
+      border-color: rgba(255, 255, 255, 1);
+      background: rgba(255, 255, 255, 0.8);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 40px rgba(79, 70, 229, 0.1);
+    }
+
+    .mhead {
+      padding: 24px 30px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      cursor: pointer;
+      user-select: none;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mhead .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(79, 70, 229, 0.1);
+      transform: scale(0);
+      animation: rippleAnim .65s linear;
+      pointer-events: none;
+    }
+
+    .micon {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      flex-shrink: 0;
+      transition: all .3s;
+    }
+
+    .mcard.open .micon {
+      background: var(--accent);
+      border-color: var(--accent);
+      transform: scale(1.05) rotate(-5deg);
+    }
+
+    .mlabel {
+      flex: 1;
+    }
+
+    .mnum {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 3px;
+      font-weight: 700;
+    }
+
+    .mtitle {
+      font-family: 'Outfit', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .msub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-weight: 500;
+    }
+
+    .mchev {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.6);
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform .35s, background .3s, border-color .3s;
+    }
+
+    .mcard.open .mchev {
+      transform: rotate(180deg);
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .mcard.open .mchev svg {
+      stroke: white;
+    }
+
+    .mbody {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height .55s cubic-bezier(.16, 1, .3, 1);
+    }
+
+    .mcontent {
+      padding: 24px 30px 30px;
+      border-top: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .cg {
+      margin-bottom: 26px;
+    }
+
+    .cg:last-child {
+      margin-bottom: 0;
+    }
+
+    .cg-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--black);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid rgba(0, 0, 0, 0.05);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cg-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: white;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .ctext {
+      font-size: 14.5px;
+      color: var(--text-muted);
+      line-height: 1.75;
+      margin-bottom: 12px;
+      font-weight: 400;
+    }
+
+    .ctext strong {
+      color: var(--black);
+      font-weight: 700;
+    }
+
+    .cgrid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+      gap: 8px;
+    }
+
+    .cpill {
+      padding: 9px 14px;
+      background: rgba(255, 255, 255, 0.6);
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--black);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all .2s;
+    }
+
+    .cpill:hover {
+      background: white;
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .cdot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .clist {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .clist li {
+      font-size: 14.5px;
+      color: var(--text-muted);
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.6);
+      border-radius: 12px;
+      border-left: 4px solid var(--accent);
+      line-height: 1.55;
+      font-weight: 500;
+    }
+
+    .clist li strong {
+      color: var(--black);
+      font-weight: 700;
+    }
+
+    /* Detail Button untuk List Tugas */
+    .btn-detail {
+      padding: 6px 14px;
+      background: white;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      border-radius: 100px;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .btn-detail:hover {
+      background: var(--accent);
+      color: white;
+      transform: translateY(-1px);
+    }
+
+    /* ======================
+       FOOTER
+    ====================== */
+    footer {
+      padding: 52px 48px;
+      background: var(--black);
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .ftitle {
+      font-family: 'Outfit', sans-serif;
+      font-size: 26px;
+      font-weight: 800;
+      color: white;
+      margin-bottom: 8px;
+    }
+
+    .fsub {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, .5);
+    }
+
+    /* ======================
+       SCROLL REVEAL & KEYFRAMES
+    ====================== */
+    .reveal,
+    .reveal-l,
+    .reveal-r {
+      opacity: 0;
+      transition: opacity .75s ease, transform .75s ease;
+    }
+
+    .reveal {
+      transform: translateY(36px);
+    }
+
+    .reveal-l {
+      transform: translateX(-40px);
+    }
+
+    .reveal-r {
+      transform: translateX(40px);
+    }
+
+    .reveal.in-view,
+    .reveal-l.in-view,
+    .reveal-r.in-view {
+      opacity: 1;
+      transform: none;
+    }
+
+    .reveal-r {
+      transition-delay: .1s;
+    }
+
+    @keyframes fadeUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes wordUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes cardIn {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes bobDown {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(6px);
+      }
+    }
+
+    @keyframes pulseDot {
+
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: .4;
+        transform: scale(.75);
+      }
+    }
+
+    @keyframes rippleAnim {
+      to {
+        transform: scale(4);
+        opacity: 0;
+      }
+    }
+
+    /* ======================
+       RESPONSIVE (HP)
+    ====================== */
+    @media (max-width: 900px) {
+      body {
+        padding-bottom: 80px;
+      }
+
+      nav,
+      nav.scrolled {
+        padding-left: 24px;
+        padding-right: 24px;
+        justify-content: center;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      /* BOTTOM NAVIGATION KHUSUS HP (TEMA AIRY FROSTED GLASS GEMINI) */
+      .bottom-nav {
+        display: flex;
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(255, 255, 255, 0.4);
+        backdrop-filter: blur(24px) saturate(150%);
+        -webkit-backdrop-filter: blur(24px) saturate(150%);
+        border: 1px solid rgba(255, 255, 255, 0.6);
+        border-radius: 40px;
+        padding: 8px 12px;
+        gap: 8px;
+        z-index: 1000;
+        box-shadow: 0 16px 32px rgba(79, 70, 229, 0.08);
+        margin-bottom: env(safe-area-inset-bottom);
+      }
+
+      .b-nav-item {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: 64px;
+        height: 52px;
+        color: #64748b;
+        text-decoration: none;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        transition: color 0.3s ease;
+      }
+
+      .b-nav-item.active {
+        color: var(--accent-dark);
+      }
+
+      .b-nav-icon {
+        margin-bottom: 4px;
+        transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+
+      .b-nav-item.active .b-nav-icon {
+        transform: translateY(-2px);
+      }
+
+      .b-nav-item span {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+      }
+
+      .liquid-bubble {
+        position: absolute;
+        width: 64px;
+        height: 52px;
+        top: 8px;
+        left: 0;
+        border-radius: 16px;
+        background: #ffffff;
+        box-shadow:
+          0 8px 16px rgba(129, 140, 248, 0.2),
+          0 2px 6px rgba(244, 114, 182, 0.15);
+        z-index: 1;
+        transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+
+      #about {
+        padding: 90px 24px;
+      }
+
+      .about-inner {
+        grid-template-columns: 1fr;
+        gap: 52px;
+        text-align: center;
+        padding: 40px 24px;
+        border-radius: 30px;
+      }
+
+      .photo-wrap {
+        width: 240px;
+        margin: 0 auto;
+      }
+
+      .chip-subj {
+        left: -10px;
+        top: -10px;
+      }
+
+      .chip-kelas {
+        right: -10px;
+        bottom: -10px;
+      }
+
+      .about-stats {
+        justify-content: center;
+      }
+
+      .about-tags {
+        justify-content: center;
+      }
+
+      .reveal-l,
+      .reveal-r {
+        transform: translateY(36px);
+      }
+
+      .reveal-r {
+        transition-delay: 0s;
+      }
+
+      #materials {
+        padding: 90px 24px;
+      }
+
+      .mhead {
+        padding: 18px 20px;
+        gap: 14px;
+      }
+
+      .micon {
+        width: 46px;
+        height: 46px;
+        font-size: 22px;
+        border-radius: 13px;
+      }
+
+      .mcontent {
+        padding: 18px 20px 22px;
+      }
+
+      .cgrid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .title-tugas {
+        font-size: 52px;
+      }
+
+      .title-informatika {
+        font-size: 32px;
+        letter-spacing: -1px;
+      }
+
+      .mtitle {
+        font-size: 16px;
+      }
+
+      .cgrid {
+        grid-template-columns: 1fr;
+      }
+
+      footer {
+        padding: 36px 24px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="bg-container">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="blob blob-interactive"></div>
+  </div>
+
+  <nav id="nav">
+    <!-- <a href="#hero" class="nav-logo">IN.FO</a> -->
+    <ul class="nav-links">
+      <li><a href="#hero">Beranda</a></li>
+      <li><a href="#about">Tentang</a></li>
+      <li><a href="#materials">Materi</a></li>
+    </ul>
+  </nav>
+
+  <div class="bottom-nav">
+    <a href="#hero" class="b-nav-item active">
+      <div class="b-nav-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+      </div>
+      <span>Beranda</span>
+    </a>
+    <a href="#about" class="b-nav-item">
+      <div class="b-nav-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+      </div>
+      <span>Tentang</span>
+    </a>
+    <a href="#materials" class="b-nav-item">
+      <div class="b-nav-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+          <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+        </svg>
+      </div>
+      <span>Materi</span>
+    </a>
+    <div class="liquid-bubble"></div>
+  </div>
+
+  <section id="hero">
+    <div class="hero-inner">
+      <div class="hero-badge">
+        <span class="pulse-dot"></span>
+        Matkul Informatika
+      </div>
+
+      <h1 class="hero-title">
+        <span class="tline title-tugas">
+          <span class="tword" data-delay="600">TUGAS</span>
+        </span>
+        <span class="tline title-informatika">
+          <span class="tword" data-delay="850">INFORMATIKA</span>
+        </span>
+      </h1>
+
+      <p class="hero-sub">
+        Kumpulan materi pembelajaran informatika — perangkat keras, perangkat lunak, Microsoft Word, dan lainnya.
+      </p>
+    </div>
+
+    <div class="hero-scroll">
+      <span>Scroll</span>
+      <div class="scroll-ring">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"
+          stroke-linejoin="round">
+          <path d="M12 5v14M5 12l7 7 7-7" />
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="about-inner">
+      <div class="about-visual reveal-l">
+        <div class="photo-wrap">
+
+          <img src="https://i.ibb.co.com/NdcwkYBG/Whats-App-Image-2026-06-06-at-10-24-55.jpg" alt="Foto Profil Anda"
+            class="real-photo">
+
+          <div class="chip chip-subj">💻 Informatika</div>
+          <div class="chip chip-kelas">
+            <span class="cnum">T2H</span>
+            <!-- <span class="clbl">Kelas</span> -->
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal-r">
+        <p class="about-eyebrow">Tentang Aku</p>
+        <h2 class="about-heading">Hai, Aku <em>Raditya Aufa Daniswara</em></h2>
+        <p class="about-bio">
+          Selamat datang di profil saya. Nama saya Raditya Aufa Daniswara, lahir di Pati pada 19 November 2007. Saat
+          ini,
+          saya
+          sedang menempuh pendidikan sebagai Taruna Muda di Politeknik Ilmu Pelayaran (PIP) Semarang. Saya tergabung
+          dalam
+          kelas
+          T2H dengan Nomor Induk Taruna (NIT) 6225112350454. Profil ini merupakan representasi digital dari dedikasi dan
+          perjalanan pendidikan saya di bidang kepelautan.
+        </p>
+
+        <div class="about-stats">
+          <div class="stat">
+            <div class="snum">5</div>
+            <div class="slbl">Materi</div>
+          </div>
+          <div class="stat">
+            <div class="snum">2026</div>
+            <div class="slbl">Tahun Ajaran</div>
+          </div>
+          <!-- <div class="stat">
+              <div class="snum">A+</div>
+              <div class="slbl">Target Nilai</div>
+            </div> -->
+        </div>
+
+        <div class="about-tags">
+          <span class="tag">🖥 Hardware</span>
+          <span class="tag">💾 Software</span>
+          <span class="tag">📝 Ms. Word</span>
+          <span class="tag">🔗 Tautan</span>
+          <span class="tag">📚 Belajar</span>
+          <span class="tag">💡 Teknologi</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="materials">
+    <div class="mat-inner">
+      <div class="reveal">
+        <p class="sec-eye">Materi Pelajaran</p>
+        <h2 class="sec-title">Daftar Materi</h2>
+        <p class="sec-sub">Klik salah satu materi untuk membaca penjelasannya.</p>
+      </div>
+
+      <div class="mlist">
+
+        <div class="mcard" data-i="0">
+          <div class="mhead">
+            <div class="micon">🖥️</div>
+            <div class="mlabel">
+              <div class="mnum">Materi 01</div>
+              <div class="mtitle">Perangkat Keras (Hardware)</div>
+              <div class="msub">Komponen fisik sistem komputer</div>
+            </div>
+            <div class="mchev">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </div>
+          </div>
+          <div class="mbody">
+            <div class="mcontent">
+              <div class="cg">
+                <div class="cg-title">
+                  <div class="cg-icon">📌</div> Pengertian Perangkat Keras
+                </div>
+                <p class="ctext">Perangkat keras komputer adalah seluruh komponen fisik dari komputer yang dapat
+                  dilihat, disentuh, dan dirasakan secara nyata. Komponen-komponen ini bekerja sama untuk menerima
+                  input, memproses data, menyimpan data, dan menghasilkan output.</p>
+              </div>
+              <div class="cg">
+                <div class="cg-title">
+                  <div class="cg-icon">⌨️</div> Input Device (Perangkat Masukan)
+                </div>
+                <p class="ctext">Digunakan untuk memasukkan data dan instruksi ke dalam komputer.</p>
+                <div class="cgrid">
+                  <div class="cpill"><span class="cdot"></span>Keyboard</div>
+                  <div class="cpill"><span class="cdot"></span>Mouse</div>
+                  <div class="cpill"><span class="cdot"></span>Scanner</div>
+                  <div class="cpill"><span class="cdot"></span>Microphone</div>
+                </div>
+              </div>
+              <div class="cg">
+                <div class="cg-title">
+                  <div class="cg-icon">⚙️</div> Processing Device (Perangkat Pemrosesan)
+                </div>
+                <p class="ctext">Otak dari komputer yang mengeksekusi instruksi data.</p>
+                <div class="cgrid">
+                  <div class="cpill"><span class="cdot"></span>CPU</div>
+                  <div class="cpill"><span class="cdot"></span>RAM</div>
+                  <div class="cpill"><span class="cdot"></span>Motherboard</div>
+                </div>
+              </div>
+              <div class="cg">
+                <div class="cg-title">
+                  <div class="cg-icon">🖨️</div> Output Device (Perangkat Keluaran)
+                </div>
+                <p class="ctext">Digunakan untuk menampilkan hasil pemrosesan data.</p>
+                <div class="cgrid">
+                  <div class="cpill"><span class="cdot"></span>Monitor</div>
+                  <div class="cpill"><span class="cdot"></span>Printer</div>
+                  <div class="cpill"><span class="cdot"></span>Speaker</div>
+                </div>
+              </div>
+              <div class="cg">
+                <div class="cg-title">
+                  <div class="cg-icon">💾</div> Storage Device (Perangkat Penyimpanan)
+                </div>
+                <p class="ctext">Media untuk menyimpan data secara permanen atau sementara.</p>
+                <div class="cgrid">
+                  <div class="cpill"><span class="cdot"></span>Harddisk (HDD)</div>
+                  <div class="cpill"><span class="cdot"></span>SSD</div>
+                  <div class="cpill"><span class="cdot"></span>Flashdisk</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mcard" data-i="1">
+          <div class="mhead">
+            <div class="micon">💿</div>
+            <div class="mlabel">
+              <div class="mnum">Materi 02</div>
+              <div class="mtitle">Perangkat Lunak (Software)</div>
+              <div class="msub">Program dan perangkat operasional sistem</div>
+            </div>
+            <div class="mchev">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </div>
+          </div>
+          <div class="mbody">
+            <div class="mcontent">
+              <div class="cg">
+                <div class="cg-title">
+                  <div class="cg-icon">📌</div> Pengertian Perangkat Lunak
+                </div>
+                <p class="ctext">Perangkat lunak adalah kumpulan instruksi, data, atau program elektronik yang digunakan
+                  untuk mengoperasikan komputer dan menjalankan tugas-tugas spesifik. Berbeda dengan hardware, software
+                  tidak memiliki bentuk fisik.</p>
+              </div>
+              <div class="cg">
+                <div class="cg-title">
+                  <div class="cg-icon">💻</div> Sistem Operasi (Operating System)
+                </div>
+                <p class="ctext">Software dasar yang menjembatani antara pengguna (user) dengan hardware komputer.</p>
+                <div class="cgrid">
+                  <div class="cpill"><span class="cdot"></span>Windows</div>
+                  <div class="cpill"><span class="cdot"></span>macOS</div>
+                  <div class="cpill"><span class="cdot"></span>Linux</div>
+                  <div class="cpill"><span class="cdot"></span>Android</div>
+                </div>
+              </div>
+              <div class="cg">
+                <div class="cg-title">
+                  <div class="cg-icon">📱</div> Aplikasi Pemrograman / Perkantoran
+                </div>
+                <p class="ctext">Program yang dirancang untuk membantu pengguna menyelesaikan pekerjaan tertentu.</p>
+                <div class="cgrid">
+                  <div class="cpill"><span class="cdot"></span>Microsoft Office</div>
+                  <div class="cpill"><span class="cdot"></span>Google Chrome</div>
+                  <div class="cpill"><span class="cdot"></span>Adobe Photoshop</div>
+                </div>
+              </div>
+              <div class="cg">
+                <div class="cg-title">
+                  <div class="cg-icon">🛡️</div> Perangkat Lunak Utilitas (Utility Software)
+                </div>
+                <p class="ctext">Program yang berfungsi untuk membantu analisis, konfigurasi, dan perawatan komputer.
+                </p>
+                <div class="cgrid">
+                  <div class="cpill"><span class="cdot"></span>Antivirus</div>
+                  <div class="cpill"><span class="cdot"></span>WinRAR</div>
+                  <div class="cpill"><span class="cdot"></span>Disk Defragmenter</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mcard" data-i="2">
+          <div class="mhead">
+            <div class="micon">📝</div>
+            <div class="mlabel">
+              <div class="mnum">Materi 03</div>
+              <div class="mtitle">Menu Utama Microsoft Word</div>
+              <div class="msub">Eksplorasi antarmuka dan fungsi Ribbon</div>
+            </div>
+            <div class="mchev">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </div>
+          </div>
+          <div class="mbody">
+            <div class="mcontent">
+              <div class="cg">
+                <div class="cg-title">
+                  <div class="cg-icon">🎗️</div> Sistem Ribbon
+                </div>
+                <p class="ctext">Microsoft Word menggunakan sistem <em>Ribbon</em> yang mengelompokkan menu berdasarkan
+                  fungsi-fungsinya untuk memudahkan pembuatan dokumen teks formal maupun informal.</p>
+              </div>
+              <div class="cg">
+                <div class="cg-title">
+                  <div class="cg-icon">🔍</div> Fungsi Menu-Menu Utama
+                </div>
+                <ul class="clist">
+                  <li><strong>File:</strong> Menu untuk manajemen dokumen dasar seperti membuat dokumen baru (New),
+                    membuka file (Open), menyimpan (Save/Save As), dan mencetak halaman (Print).</li>
+                  <li><strong>Home:</strong> Menu yang paling sering digunakan, berisi pengaturan format teks (Font,
+                    Ukuran, Bold, Italic), pengaturan paragraf (Alignment, Bullet & Numbering), serta gaya penulisan
+                    (Styles).</li>
+                  <li><strong>Insert:</strong> Digunakan untuk memasukkan objek luar ke dalam dokumen. Contoh:
+                    Menyisipkan tabel, gambar, bentuk geometri (Shapes), diagram, nomor halaman (Page Number), serta
+                    Header & Footer.</li>
+                  <li><strong>Page Layout / Layout:</strong> Menu untuk mengatur tata letak kertas dokumen, meliputi
+                    batas tepi kertas (Margins), orientasi kertas (Portrait/Landscape), ukuran kertas (Size, seperti
+                    A4/F4), dan pembagian kolom teks (Columns).</li>
+                  <li><strong>References:</strong> Sangat berguna untuk penulisan karya ilmiah. Berfungsi untuk membuat
+                    Daftar Isi otomatis (Table of Contents), catatan kaki (Footnote), serta daftar pustaka
+                    (Bibliography).</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mcard" data-i="3">
+          <div class="mhead">
+            <div class="micon">🔗</div>
+            <div class="mlabel">
+              <div class="mnum">Materi 04</div>
+              <div class="mtitle">Tugas &amp; Tautan File</div>
+              <div class="msub">Kumpulan portofolio link tugas saya</div>
+            </div>
+            <div class="mchev">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </div>
+          </div>
+          <div class="mbody">
+            <div class="mcontent">
+              <div class="cg">
+                <div class="cg-title">
+                  <div class="cg-icon">📂</div> Pengumpulan Tugas Selesai
+                </div>
+                <p class="ctext">Berikut adalah link hasil kerja penugasan mandiri saya. Silakan tekan tombol
+                  <strong>Detail</strong> untuk melihat dokumen atau file aslinya secara langsung.</p>
+
+                <ul class="clist" style="display: flex; flex-direction: column; gap: 12px; margin-top: 14px;">
+
+                  <li
+                    style="display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; background: rgba(255,255,255,0.4); border-radius: 14px; border: 1px solid rgba(0,0,0,0.03);">
+                    <div>
+                      <strong style="display: block; font-size: 15px;">Formulir Evaluasi & Tugas</strong>
+                      <span style="font-size: 12px; color: var(--text-muted);">Akses kuesioner atau pengisian formulir
+                        melalui link eksternal berikut.</span>
+                    </div>
+                    <a href="https://docs.google.com/document/d/1OVMTB-SFz5YZTHc7SqwFOU1VBuohUk7f/edit?usp=sharing&ouid=103767888954297667595&rtpof=true&sd=true"
+                      target="_blank" class="btn-detail">Detail ↗</a>
+                  </li>
+
+                  <li
+                    style="display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; background: rgba(255,255,255,0.4); border-radius: 14px; border: 1px solid rgba(0,0,0,0.03);">
+                    <div>
+                      <strong style="display: block; font-size: 15px;">Data Rekapitulasi Biaya (Excel)</strong>
+                      <span style="font-size: 12px; color: var(--text-muted);">File lembar kerja spreadsheet berisi
+                        pembagian hobi, data seragam, dan total biaya siswa.</span>
+                    </div>
+                    <a href="https://docs.google.com/spreadsheets/d/1GHQDVtFn-NvZl4ArPnjRulApq_7dIKSQ/edit?usp=sharing&ouid=103767888954297667595&rtpof=true&sd=true"
+                      target="_blank" class="btn-detail">Detail ↗</a>
+                  </li>
+
+                  <li
+                    style="display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; background: rgba(255,255,255,0.4); border-radius: 14px; border: 1px solid rgba(0,0,0,0.03);">
+                    <div>
+                      <strong style="display: block; font-size: 15px;">Presentasi Mesin Penggerak Utama</strong>
+                      <span style="font-size: 12px; color: var(--text-muted);">Slide presentasi mengenai prinsip kerja
+                        mesin diesel kapal dan sistem pendukungnya di PIP Semarang.</span>
+                    </div>
+                    <a href="https://docs.google.com/presentation/d/1IE0pJjfIMGbvzVMPYoe2sywTXR4ilHrk/edit?slide=id.p1#slide=id.p1"
+                      target="_blank" class="btn-detail">Detail ↗</a>
+                  </li>
+
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="ftitle">Tugas Informatika</div>
+    <p class="fsub">Raditya Aufa Daniswara &nbsp;·&nbsp; T2H &nbsp;</p>
+  </footer>
+
+  <script>
+    /* ---- Mouse Follower Blob ---- */
+    const interactiveBlob = document.querySelector('.blob-interactive');
+    let curX = window.innerWidth / 2; let curY = window.innerHeight / 2;
+    let tgX = window.innerWidth / 2; let tgY = window.innerHeight / 2;
+
+    window.addEventListener('mousemove', (event) => {
+      tgX = event.clientX; tgY = event.clientY;
+    });
+
+    function animateBlob() {
+      curX += (tgX - curX) / 20; curY += (tgY - curY) / 20;
+      interactiveBlob.style.transform = `translate(${Math.round(curX)}px, ${Math.round(curY)}px) translate(-50%, -50%)`;
+      requestAnimationFrame(animateBlob);
+    }
+    animateBlob();
+
+    /* ---- Hero word animation ---- */
+    window.addEventListener('load', () => {
+      document.querySelectorAll('.tword').forEach(w => {
+        const delay = parseInt(w.dataset.delay, 10) || 600;
+        setTimeout(() => w.classList.add('go'), delay);
+      });
+    });
+
+    /* ---- Nav scroll effect ---- */
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 40);
+    }, { passive: true });
+
+    /* ---- Scroll reveal (generic) ---- */
+    const revealObs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('in-view'); revealObs.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.reveal, .reveal-l, .reveal-r').forEach(el => revealObs.observe(el));
+
+    /* ---- Material cards reveal with stagger ---- */
+    const cardObs = new IntersectionObserver(entries => {
+      const visible = entries.filter(e => e.isIntersecting);
+      visible.forEach((entry, i) => {
+        setTimeout(() => { entry.target.classList.add('visible'); }, i * 90);
+        cardObs.unobserve(entry.target);
+      });
+    }, { threshold: 0.05, rootMargin: '0px 0px -20px 0px' });
+    document.querySelectorAll('.mcard').forEach(c => cardObs.observe(c));
+
+    /* ---- Accordion ---- */
+    document.querySelectorAll('.mhead').forEach(header => {
+      header.addEventListener('click', function (e) {
+        const card = this.closest('.mcard'); const body = card.querySelector('.mbody');
+        const isOpen = card.classList.contains('open');
+
+        document.querySelectorAll('.mcard').forEach(c => {
+          c.classList.remove('open'); c.querySelector('.mbody').style.maxHeight = null;
+        });
+
+        if (!isOpen) {
+          card.classList.add('open'); body.style.maxHeight = body.scrollHeight + 'px';
+          setTimeout(() => { card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 80);
+        }
+        spawnRipple(e, this);
+      });
+    });
+
+    function spawnRipple(evt, container) {
+      const rip = document.createElement('span'); rip.classList.add('ripple');
+      const rect = container.getBoundingClientRect(); const size = Math.max(rect.width, rect.height);
+      rip.style.cssText = `width:${size}px; height:${size}px; left:${evt.clientX - rect.left - size / 2}px; top:${evt.clientY - rect.top - size / 2}px`;
+      container.appendChild(rip); setTimeout(() => rip.remove(), 700);
+    }
+
+    /* ---- Smooth scroll for anchor links ---- */
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', function (e) {
+        const tgt = document.querySelector(this.getAttribute('href'));
+        if (tgt) { e.preventDefault(); tgt.scrollIntoView({ behavior: 'smooth' }); }
+      });
+    });
+
+    /* ---- MOBILE BOTTOM NAV (LIGHT AIRY LOGIC) ---- */
+    document.addEventListener('DOMContentLoaded', () => {
+      const bNavItems = document.querySelectorAll('.b-nav-item');
+      const liquidBubble = document.querySelector('.liquid-bubble');
+
+      if (bNavItems.length > 0 && liquidBubble) {
+        function updateBubble(item) {
+          const navRect = item.parentElement.getBoundingClientRect();
+          const itemRect = item.getBoundingClientRect();
+          const offset = itemRect.left - navRect.left;
+
+          liquidBubble.style.transform = `translateX(${offset}px)`;
+          bNavItems.forEach(nav => nav.classList.remove('active'));
+          item.classList.add('active');
+        }
+
+        bNavItems.forEach(item => {
+          item.addEventListener('click', () => { updateBubble(item); });
+        });
+
+        setTimeout(() => {
+          const activeItem = document.querySelector('.b-nav-item.active') || bNavItems[0];
+          updateBubble(activeItem);
+        }, 100);
+
+        const sections = document.querySelectorAll('section');
+        window.addEventListener('scroll', () => {
+          let current = '';
+          const scrollY = window.pageYOffset;
+
+          sections.forEach(section => {
+            const sectionHeight = section.offsetHeight;
+            const sectionTop = section.offsetTop - 300;
+            if (scrollY > sectionTop && scrollY <= sectionTop + sectionHeight) {
+              current = section.getAttribute('id');
+            }
+          });
+
+          if (current) {
+            bNavItems.forEach(item => {
+              if (item.getAttribute('href') === `#${current}`) {
+                if (!item.classList.contains('active')) { updateBubble(item); }
+              }
+            });
+          }
+        });
+
+        window.addEventListener('resize', () => {
+          if (window.innerWidth <= 900) {
+            const activeItem = document.querySelector('.b-nav-item.active');
+            if (activeItem) updateBubble(activeItem);
+          }
+        });
+      }
+    });
+  </script>
+</body>
+
+</html>
